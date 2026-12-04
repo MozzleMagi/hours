@@ -97,6 +97,14 @@ dialog label{margin:0}
 @media(max-width:350px){main{padding-inline:12px}.metric{padding:12px}.toolbar button{padding-inline:8px;font-size:14px}}
 @media(min-width:600px){main{padding-top:calc(env(safe-area-inset-top) + 36px)}.metric{padding:20px}}
 
+
+/* Keep native iOS month controls inside the dialog's content box. */
+dialog form{grid-template-columns:minmax(0,1fr);min-width:0}
+dialog form>*{min-width:0;max-width:100%}
+dialog input{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0}
+dialog input[type="month"]{-webkit-appearance:none;appearance:none;text-align:left;min-height:50px}
+dialog input[type="month"]::-webkit-date-and-time-value{text-align:left;min-height:1.4em;margin:0}
+.actions button{min-width:0;flex:1 1 0;padding-inline:8px;font-size:15px}
 </style>
 </head>
 <body><main>
