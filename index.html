@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hours">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon.png">
+<title>Hours</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f8;--panel:#fff;--ink:#182033;--muted:#586478;--line:#e0e4ea;--accent:#2858c7;--on-accent:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#11151c;--panel:#1c222c;--ink:#f3f5f8;--muted:#b2bdce;--line:#343d4b;--accent:#8eafff;--on-accent:#101828}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}main{max-width:700px;margin:auto;padding:calc(env(safe-area-inset-top) + 20px) max(20px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}h1{font-size:30px;letter-spacing:-1px;margin:0 0 20px}h2{font-size:21px;margin:0 0 8px}button,input,select{font:inherit;color:inherit;min-height:44px}button{cursor:pointer;border:0;border-radius:10px;background:var(--panel);color:var(--accent);padding:10px 15px;font-weight:600}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--accent);color:var(--on-accent)}input,select{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 12px}label{display:block;color:var(--muted);font-size:14px;margin-bottom:8px}small{color:var(--muted)}.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:20px}.toolbar select{flex:1}.toolbar button{white-space:nowrap}.metrics,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:0 0 20px}.metric{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.metric:last-child{border:0}.metric span{font-size:14px;color:var(--muted);max-width:65%}.metric strong{font-size:25px;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.6px}.metric small{display:block;margin-top:3px}.metric:first-child{display:block;padding:22px}.metric:first-child strong{display:block;font-size:48px;margin-top:6px}.metric:last-child strong{color:var(--accent)}.wide{width:100%}nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--panel);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));z-index:1}nav button{flex:1;max-width:230px;color:var(--muted);display:grid;justify-items:center;gap:3px;font-size:12px;padding:7px}nav button[aria-current=page]{color:var(--accent)}svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.filters div:last-child{grid-column:1/-1}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:15px}th{font-size:13px;color:var(--muted);font-weight:600}th:last-child,td:last-child{text-align:right;font-variant-numeric:tabular-nums}tr:last-child td{border:0}.record-link{padding:0;background:transparent;text-align:left}.empty{text-align:center;color:var(--muted);padding:20px}.settings-card{padding:18px}.settings-card form{display:grid;gap:8px}.settings-card form label{margin:0}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.setting-row:last-child{border:0}.setting-row button{padding:5px 0;text-align:left}.setting-row small{display:block;margin-top:3px}.setting-row span{color:var(--muted)}dialog{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:18px;width:min(90%,400px);padding:22px}dialog::backdrop{background:#0007}dialog form{display:grid;gap:14px}.actions{display:flex;gap:10px}.actions button{flex:1}[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<section id="home"><h1>Hours</h1><label for="month-select">Selected month</label><div class="toolbar"><select id="month-select"></select><button id="new-month">+ New month</button></div><div class="metrics" aria-live="polite"><div class="metric"><span>Hours this month</span><strong id="monthly">0.00</strong></div><div class="metric"><span>Reporting year total<small id="year-label"></small></span><strong id="annual">0.00</strong></div><div class="metric"><span>Expected hours to date</span><strong id="expected">0.00</strong></div><div class="metric"><span>Month-end cumulative target</span><strong id="target">0.00</strong></div><div class="metric"><span>Hours needed by month end</span><strong id="remaining">0.00</strong></div></div><button class="primary wide" id="add-hours">+ Add hours</button></section>
+<section id="months" hidden><h1>Months</h1><div class="filters"><div><label for="year-filter">Reporting year</label><select id="year-filter"></select></div><div><label for="month-filter">Month</label><select id="month-filter"><option value="">All months</option></select></div><div><label for="sort">Sort by</label><select id="sort"><option value="newest">Month (newest first)</option><option value="oldest">Month (oldest first)</option><option value="hours">Total hours (highest first)</option></select></div></div><div class="panel"><table><thead><tr><th scope="col">Month / year</th><th scope="col">Total hours</th></tr></thead><tbody id="month-rows"></tbody></table><p id="no-months" class="empty">No months to display.</p></div></section>
+<section id="settings" hidden><h1>Settings</h1><div class="panel settings-card"><form id="goal-form"><label for="goal">Monthly hours goal</label><input id="goal" type="number" inputmode="decimal" min="0" step="0.01" required><button type="submit" class="primary">Save goal</button><small id="goal-status" role="status"></small></form></div><div class="panel settings-card"><div class="setting-row"><div><button id="refresh">Refresh app</button><small>Fetch the latest version without deleting your records.</small></div></div><div class="setting-row">App version <span id="version"></span></div><div class="setting-row"><button id="export">Export all data</button></div><div class="setting-row"><button id="import">Import data</button><input id="import-file" type="file" accept=".json,application/json" hidden></div></div></section>
+</main><nav aria-label="Main navigation"><button id="tab-months"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2"/></svg>Months</button><button id="tab-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg>Home</button><button id="tab-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="var(--panel)"/><circle cx="16" cy="12" r="2" fill="var(--panel)"/><circle cx="10" cy="18" r="2" fill="var(--panel)"/></svg>Settings</button></nav>
+<dialog id="month-dialog"><form id="month-form"><h2>New month</h2><label for="new-month-value">Month / year</label><input id="new-month-value" type="month" min="1900-01" max="9999-12" required><div class="actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Create month</button></div></form></dialog>
+<dialog id="hours-dialog"><form id="hours-form"><h2>Add hours</h2><small id="hours-month"></small><label for="hours-value">Hours (decimal)</label><input id="hours-value" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0.00"><div class="actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Add hours</button></div></form></dialog>
+<script>
+const VERSION='1.0.0', KEY='hours.data.v1';
+function reportingYear(month){return Number(month.slice(0,4))-(Number(month.slice(5))<9?1:0)}
+function monthName(month){return new Date(Number(month.slice(0,4)),Number(month.slice(5))-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}
+function currentMonth(date=new Date()){return String(date.getFullYear()).padStart(4,'0')+'-'+String(date.getMonth()+1).padStart(2,'0')}
+function cents(n){return Math.round(n*100)}
+function validMonth(m){return typeof m==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m)&&Number(m.slice(0,4))>=1900}
+function validHours(n){return typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=999999&&Math.abs(n*100-cents(n))<0.000001}
+function validData(d){if(!d||d.version!==1||!validHours(d.goal)||!Array.isArray(d.months)||!Array.isArray(d.records))return false;const months=new Set(d.months);return months.size===d.months.length&&d.months.every(validMonth)&&d.records.every(r=>r&&months.has(r.month)&&validHours(r.hours)&&r.hours>0)}
+function calculate(data,month,now=new Date()){
+ const year=reportingYear(month), start=year+'-09', end=(year+1)+'-08', index=(Number(month.slice(5))+3)%12+1;
+ let monthly=0,annual=0,through=0;
+ for(const r of data.records){const h=cents(r.hours);if(r.month===month)monthly+=h;if(reportingYear(r.month)===year){annual+=h;if(r.month<=month)through+=h}}
+ const today=currentMonth(now),goal=cents(data.goal),prorated=goal*now.getDate()/new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+ // Cap the expected-to-date figure at the selected month's end.
+ let expected=0;
+ if(today>month)expected=goal*index;
+ else if(today===month)expected=goal*(index-1)+prorated;
+ else if(today>=start&&today<=end)expected=goal*((now.getMonth()+4)%12)+prorated;
+ return {monthly,annual,expected:Math.round(expected),target:goal*index,remaining:Math.max(0,goal*index-through)};
+}
+function startApp(){
+ const $=id=>document.getElementById(id),fmt=n=>(n/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}),option=(value,label)=>new Option(label,value);
+ let data={version:1,goal:50,months:[],records:[]},selected='',screen='home',unreadable=false;
+ try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);if(!validData(parsed))throw Error('Invalid saved data');data=parsed}}catch(e){unreadable=true;alert('Saved data could not be opened. Import a valid backup before making changes.');}
+ function save(next,importing=false){if(unreadable&&!importing){alert('Import a valid backup first to avoid overwriting existing data.');return false}try{localStorage.setItem(KEY,JSON.stringify(next));data=next;unreadable=false;return true}catch(e){alert('Could not save data. Your changes were not saved.');return false}}
+ function selectDefault(){selected=data.months.includes(currentMonth())?currentMonth():[...data.months].sort().at(-1)||''}
+ selectDefault();
+ for(let i=0;i<12;i++)$('month-filter').add(option(String(i+1).padStart(2,'0'),new Date(2026,i,1).toLocaleDateString('en-GB',{month:'long'})));
+ function metrics(){const month=selected||currentMonth(),totals=calculate(data,month);for(const key of Object.keys(totals))$(key).textContent=fmt(totals[key]);const year=reportingYear(month);$('year-label').textContent=year+' – '+(year+1)}
+ function renderMonths(){
+  const year=$('year-filter').value,month=$('month-filter').value,sort=$('sort').value,totals=new Map();
+  for(const r of data.records)totals.set(r.month,(totals.get(r.month)||0)+cents(r.hours));
+  const rows=data.months.filter(m=>(!year||reportingYear(m)===Number(year))&&(!month||m.slice(5)===month));
+  rows.sort((a,b)=>sort==='oldest'?a.localeCompare(b):sort==='hours'?(totals.get(b)||0)-(totals.get(a)||0)||b.localeCompare(a):b.localeCompare(a));
+  $('month-rows').replaceChildren();
+  for(const m of rows){const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td'),button=document.createElement('button');button.className='record-link';button.textContent=monthName(m);button.onclick=()=>{selected=m;show('home')};a.append(button);b.textContent=fmt(totals.get(m)||0);tr.append(a,b);$('month-rows').append(tr)}
+  $('no-months').hidden=rows.length>0;
+ }
+ function render(){
+  const months=[...data.months].sort().reverse(),picker=$('month-select');picker.replaceChildren(...(months.length?months.map(m=>option(m,monthName(m))):[option('','No months yet')]));picker.value=selected;picker.disabled=!months.length;$('add-hours').disabled=!selected;
+  metrics();$('goal').value=data.goal;
+  const yearFilter=$('year-filter'),old=yearFilter.value,years=[...new Set(months.map(reportingYear))].sort((a,b)=>b-a);
+  yearFilter.replaceChildren(option('','All reporting years'),...years.map(y=>option(String(y),y+' – '+(y+1))));if(years.includes(Number(old)))yearFilter.value=old;
+  renderMonths();
+ }
+ function show(name){screen=name;for(const s of ['home','months','settings']){$(s).hidden=s!==name;const tab=$('tab-'+s);if(s===name)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current')}render()}
+ for(const s of ['home','months','settings'])$('tab-'+s).onclick=()=>show(s);
+ $('month-select').onchange=e=>{selected=e.target.value;metrics()};
+ for(const id of ['year-filter','month-filter','sort'])$(id).onchange=renderMonths;
+ $('new-month').onclick=()=>{$('new-month-value').value=currentMonth();$('month-dialog').showModal()};
+ $('month-form').onsubmit=e=>{e.preventDefault();const m=$('new-month-value').value;if(!validMonth(m)){alert('Enter a valid month and year.');return}if(data.months.includes(m)){alert('This month already exists.');return}if(save({...data,months:[...data.months,m]})){selected=m;$('month-dialog').close();render()}};
+ $('add-hours').onclick=()=>{if(!selected)return;$('hours-month').textContent=monthName(selected);$('hours-value').value='';$('hours-dialog').showModal()};
+ $('hours-form').onsubmit=e=>{e.preventDefault();const h=$('hours-value').valueAsNumber;if(!selected||!validHours(h)||h<=0){alert('Enter positive hours with up to two decimal places.');return}if(save({...data,records:[...data.records,{month:selected,hours:h}]})){$('hours-dialog').close();render()}};
+ for(const button of document.querySelectorAll('[data-close]'))button.onclick=()=>button.closest('dialog').close();
+ $('goal-form').onsubmit=e=>{e.preventDefault();const goal=$('goal').valueAsNumber;if(!validHours(goal)){alert('Enter a valid goal with up to two decimal places.');return}if(save({...data,goal})){$('goal-status').textContent='Saved';render()}};
+ $('goal').oninput=()=>{$('goal-status').textContent=''};
+ $('export').onclick=()=>{if(unreadable){alert('Saved data is unreadable. Import a valid backup first.');return}const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='hours-'+currentMonth()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
+ $('import').onclick=()=>$('import-file').click();
+ $('import-file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const next=JSON.parse(await file.text());if(!validData(next))throw Error('Invalid backup');if(confirm('Replace all current data with this backup?')&&save(next,true)){selectDefault();render();alert('Data imported.')}}catch(err){alert('Could not import: choose a valid Hours backup.')}};
+ $('version').textContent=VERSION;
+ $('refresh').onclick=async()=>{const b=$('refresh');b.disabled=true;b.textContent='Refreshing…';try{const url=new URL(location.href);url.searchParams.set('refresh',Date.now());const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('Network error');if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}if('caches' in window){for(const key of await caches.keys())if(key.startsWith('hours-app-'))await caches.delete(key)}location.replace(url.href)}catch(e){alert('Could not fetch the latest version. Check your internet connection and try again.');b.disabled=false;b.textContent='Refresh app'}};
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(console.warn);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&screen==='home')metrics()});
+ setInterval(()=>{if(!document.hidden&&screen==='home')metrics()},60000);
+ show('home');
+}
+startApp();
+</script></body></html>
