@@ -15,16 +15,16 @@
 <style>
 
 :root {
- color-scheme: light dark;
+ color-scheme: light;
  --bg:#f7f5fa; --panel:#fff; --ink:#21182f; --muted:#685e75; --line:#e5dfea;
  --accent:#7134b4; --on-accent:#fff; --tint:#efe5fa; --hero:#39205a; --hero-ink:#fff;
  --hero-muted:#e9d9fa; --input:#f9f7fb; --radius:16px;
  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
-@media(prefers-color-scheme:dark){
- :root{--bg:#15111d;--panel:#211b2c;--ink:#f5effb;--muted:#b9abc9;--line:#3b3049;
+:root[data-theme="dark"]{color-scheme:dark;--bg:#15111d;--panel:#211b2c;--ink:#f5effb;--muted:#b9abc9;--line:#3b3049;
  --accent:#cca5ff;--on-accent:#26143e;--tint:#392650;--hero:#382153;--hero-muted:#e9d9fa;--input:#191421}
-}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#15111d;--panel:#211b2c;--ink:#f5effb;--muted:#b9abc9;--line:#3b3049;
+ --accent:#cca5ff;--on-accent:#26143e;--tint:#392650;--hero:#382153;--hero-muted:#e9d9fa;--input:#191421}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
 main{max-width:660px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) max(20px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
@@ -115,7 +115,8 @@ dialog input[type="month"]::-webkit-date-and-time-value{text-align:left;min-heig
 .records-panel{margin-top:18px;padding:16px}
 .records-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .danger{color:#b4233c;font-size:14px;padding:8px;white-space:nowrap}
-@media(prefers-color-scheme:dark){.danger{color:#ff9bab}}
+:root[data-theme="dark"] .danger{color:#ff9bab}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .danger{color:#ff9bab}}
 #hour-records{list-style:none;margin:8px 0 0;padding:0}
 #hour-records li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);min-height:48px;font-variant-numeric:tabular-nums}
 .accent-row label{margin:0;color:var(--ink);font-size:16px}
@@ -139,18 +140,20 @@ nav button{min-width:0}
 #simple-mode:checked{background:var(--accent);border-color:var(--accent)}
 #simple-mode:checked::before{left:23px;background:var(--on-accent);border-color:transparent}
 .mode-row:has(#simple-mode:focus-visible){outline-offset:4px}
+.appearance-label{color:var(--ink);font-size:16px;margin-bottom:10px}
+.appearance-help{display:block;margin-top:8px}
 </style>
 </head>
 <body><main>
 <section id="home"><h1>Hours</h1><label for="month-select">Selected month</label><div class="toolbar"><select id="month-select"></select><button id="new-month">+ New month</button></div><div class="metrics" aria-live="polite"><div class="metric"><span>Hours this month</span><strong id="monthly">0.00</strong></div><div class="metric" id="annual-metric"><span>Reporting year total<small id="year-label"></small></span><strong id="annual">0.00</strong></div><div class="metric"><span id="expected-label">Expected hours to date</span><strong id="expected">0.00</strong></div><div class="metric" id="target-metric"><span>Month-end cumulative target</span><strong id="target">0.00</strong></div><div class="metric"><span id="remaining-label">Hours needed by month end</span><strong id="remaining">0.00</strong></div><div class="metric"><span>Hours per day needed<small>From today to month end</small></span><strong id="daily">0.00</strong></div></div><button class="primary wide" id="add-hours">+ Add hours</button><section class="panel records-panel" id="records-panel" hidden><div class="records-heading"><div><h2>Hour records</h2><small id="records-title"></small></div><button id="delete-month" class="danger">Delete month</button></div><ul id="hour-records"></ul><p id="no-records" class="empty">No hour records yet.</p></section></section>
 <section id="months" hidden><h1>Months</h1><div class="filters"><div><label for="year-filter">Reporting year</label><select id="year-filter"></select></div><div><label for="month-filter">Month</label><select id="month-filter"><option value="">All months</option></select></div><div><label for="sort">Sort by</label><select id="sort"><option value="newest">Month (newest first)</option><option value="oldest">Month (oldest first)</option><option value="hours">Total hours (highest first)</option></select></div></div><div class="panel"><table><thead><tr><th scope="col">Month / year</th><th scope="col">Total hours</th></tr></thead><tbody id="month-rows"></tbody></table><p id="no-months" class="empty">No months to display.</p></div></section>
 <section id="timer" hidden><h1>Timer</h1><div class="panel timer-panel"><div id="timer-status" role="status">Ready</div><div id="timer-clock" role="timer" aria-label="Elapsed hours, minutes and seconds">00:00:00</div><button class="primary wide" id="timer-toggle">Start</button><div id="timer-paused" hidden><div class="timer-save"><label for="timer-month">Save to month</label><select id="timer-month"></select><div class="timer-conversion"><span>Hours to record</span><strong id="timer-hours">0.00 h</strong></div><button class="primary wide" id="timer-add">Add as hour record</button><button class="wide" id="timer-reset">Reset timer</button></div></div></div><p class="timer-note">Elapsed time is saved and restored when you reopen the app.</p></section>
-<section id="settings" hidden><h1>Settings</h1><div class="panel settings-card"><div class="setting-row mode-row"><div><label for="simple-mode">Simple mode</label><small id="simple-mode-help">Track each month independently. Turn off to view reporting-year totals and targets.</small></div><input type="checkbox" role="switch" id="simple-mode" aria-describedby="simple-mode-help"></div></div><div class="panel settings-card"><form id="goal-form"><label for="goal">Monthly hours goal</label><input id="goal" type="number" inputmode="decimal" min="0" step="0.01" required><button type="submit" class="primary">Save goal</button><small id="goal-status" role="status"></small></form></div><div class="panel settings-card"><div class="setting-row accent-row"><div><label for="accent-picker">Accent colour</label><small>Changes the colour of the whole app.</small></div><input type="color" id="accent-picker" value="#7134b4"></div><button class="wide" id="accent-reset">Reset to purple</button></div><div class="panel settings-card"><div class="setting-row"><div><button id="refresh">Refresh app</button><small>Fetch the latest version without deleting your records.</small></div></div><div class="setting-row">App version <span id="version"></span></div><div class="setting-row"><button id="export">Export all data</button></div><div class="setting-row"><button id="import">Import data</button><input id="import-file" type="file" accept=".json,application/json" hidden></div></div></section>
+<section id="settings" hidden><h1>Settings</h1><div class="panel settings-card"><div class="setting-row mode-row"><div><label for="simple-mode">Simple mode</label><small id="simple-mode-help">Track each month independently. Turn off to view reporting-year totals and targets.</small></div><input type="checkbox" role="switch" id="simple-mode" aria-describedby="simple-mode-help"></div></div><div class="panel settings-card"><form id="goal-form"><label for="goal">Monthly hours goal</label><input id="goal" type="number" inputmode="decimal" min="0" step="0.01" required><button type="submit" class="primary">Save goal</button><small id="goal-status" role="status"></small></form></div><div class="panel settings-card"><label class="appearance-label" for="appearance">Appearance</label><select id="appearance" aria-describedby="appearance-help"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><small id="appearance-help" class="appearance-help">System follows your device appearance automatically.</small></div><div class="panel settings-card"><div class="setting-row accent-row"><div><label for="accent-picker">Accent colour</label><small>Changes the colour of the whole app.</small></div><input type="color" id="accent-picker" value="#7134b4"></div><button class="wide" id="accent-reset">Reset to purple</button></div><div class="panel settings-card"><div class="setting-row"><div><button id="refresh">Refresh app</button><small>Fetch the latest version without deleting your records.</small></div></div><div class="setting-row">App version <span id="version"></span></div><div class="setting-row"><button id="export">Export all data</button></div><div class="setting-row"><button id="import">Import data</button><input id="import-file" type="file" accept=".json,application/json" hidden></div></div></section>
 </main><nav aria-label="Main navigation"><button id="tab-months"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2"/></svg>Months</button><button id="tab-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg>Home</button><button id="tab-timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 3V2m6 5 2-2m-8 4v4l3 2"/></svg>Timer</button><button id="tab-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="var(--panel)"/><circle cx="16" cy="12" r="2" fill="var(--panel)"/><circle cx="10" cy="18" r="2" fill="var(--panel)"/></svg>Settings</button></nav>
 <dialog id="month-dialog"><form id="month-form"><h2>New month</h2><label for="new-month-value">Month / year</label><input id="new-month-value" type="month" min="1900-01" max="9999-12" required><div class="actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Create month</button></div></form></dialog>
 <dialog id="hours-dialog"><form id="hours-form"><h2>Add hours</h2><small id="hours-month"></small><label for="hours-value">Hours (decimal)</label><input id="hours-value" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0.00"><div class="actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Add hours</button></div></form></dialog>
 <script>
-const VERSION='1.2.0', KEY='hours.data.v1', DEFAULT_ACCENT='#7134b4';
+const VERSION='1.3.0', KEY='hours.data.v1', DEFAULT_ACCENT='#7134b4';
 function dailyRequired(remaining,month,now=new Date()){
  const y=Number(month.slice(0,4)),m=Number(month.slice(5));
  const last=Date.UTC(y,m,0),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
@@ -162,7 +165,9 @@ function timerHours(ms){return ms>0?Math.max(1,Math.round(ms/36000))/100:0}
 function freshTimer(){return {elapsedMs:0,startedAt:null}}
 function validTimer(t){return !!t&&Number.isSafeInteger(t.elapsedMs)&&t.elapsedMs>=0&&(t.startedAt===null||(Number.isSafeInteger(t.startedAt)&&t.startedAt>=0))}
 function validAccent(c){return typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)}
-function normalise(d){return {...d,accent:(d.accent||DEFAULT_ACCENT).toLowerCase(),timer:d.timer||freshTimer(),simpleMode:d.simpleMode===true}}
+function validAppearance(value){return ['system','light','dark'].includes(value)}
+function effectiveDark(appearance,systemDark){return appearance==='dark'||(appearance==='system'&&systemDark)}
+function normalise(d){return {...d,accent:(d.accent||DEFAULT_ACCENT).toLowerCase(),timer:d.timer||freshTimer(),simpleMode:d.simpleMode===true,appearance:d.appearance||'system'}}
 function themePalette(hex,dark){
  const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16));
  const white=[255,255,255],black=[0,0,0],panel=dark?[33,27,44]:white;
@@ -184,7 +189,7 @@ function currentMonth(date=new Date()){return String(date.getFullYear()).padStar
 function cents(n){return Math.round(n*100)}
 function validMonth(m){return typeof m==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m)&&Number(m.slice(0,4))>=1900}
 function validHours(n){return typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=999999&&Math.abs(n*100-cents(n))<0.000001}
-function validData(d){if(!d||d.version!==1||(d.simpleMode!==undefined&&typeof d.simpleMode!=='boolean')||(d.accent!==undefined&&!validAccent(d.accent))||(d.timer!==undefined&&!validTimer(d.timer))||!validHours(d.goal)||!Array.isArray(d.months)||!Array.isArray(d.records))return false;const months=new Set(d.months);return months.size===d.months.length&&d.months.every(validMonth)&&d.records.every(r=>r&&months.has(r.month)&&validHours(r.hours)&&r.hours>0)}
+function validData(d){if(!d||d.version!==1||(d.appearance!==undefined&&!validAppearance(d.appearance))||(d.simpleMode!==undefined&&typeof d.simpleMode!=='boolean')||(d.accent!==undefined&&!validAccent(d.accent))||(d.timer!==undefined&&!validTimer(d.timer))||!validHours(d.goal)||!Array.isArray(d.months)||!Array.isArray(d.records))return false;const months=new Set(d.months);return months.size===d.months.length&&d.months.every(validMonth)&&d.records.every(r=>r&&months.has(r.month)&&validHours(r.hours)&&r.hours>0)}
 function calculate(data,month,now=new Date()){
  const year=reportingYear(month), start=year+'-09', end=(year+1)+'-08', index=(Number(month.slice(5))+3)%12+1;
  let monthly=0,annual=0,through=0;
@@ -208,7 +213,9 @@ function startApp(){
  const $=id=>document.getElementById(id),fmt=n=>(n/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}),option=(value,label)=>new Option(label,value);
  let data=normalise({version:1,goal:50,months:[],records:[]}),selected='',screen='home',unreadable=false;
  const darkMode=matchMedia('(prefers-color-scheme: dark)');
- function applyTheme(){const root=document.documentElement;for(const [key,value] of Object.entries(themePalette(data.accent,darkMode.matches))){if(data.accent===DEFAULT_ACCENT)root.style.removeProperty(key);else root.style.setProperty(key,value)}$('accent-picker').value=data.accent}
+ function isDark(){return effectiveDark(data.appearance,darkMode.matches)}
+ function paintAccent(colour){const root=document.documentElement;for(const [key,value] of Object.entries(themePalette(colour,isDark()))){if(colour===DEFAULT_ACCENT)root.style.removeProperty(key);else root.style.setProperty(key,value)}document.querySelector('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--bg').trim()}
+ function applyTheme(){document.documentElement.dataset.theme=isDark()?'dark':'light';paintAccent(data.accent);$('accent-picker').value=data.accent;$('appearance').value=data.appearance}
  darkMode.addEventListener('change',applyTheme);
  try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);if(!validData(parsed))throw Error('Invalid saved data');data=normalise(parsed)}}catch(e){unreadable=true;alert('Saved data could not be opened. Import a valid backup before making changes.');}
  function save(next,importing=false){next=normalise(next);if(unreadable&&!importing){alert('Import a valid backup first to avoid overwriting existing data.');return false}try{localStorage.setItem(KEY,JSON.stringify(next));data=next;unreadable=false;return true}catch(e){alert('Could not save data. Your changes were not saved.');return false}}
@@ -276,7 +283,8 @@ function startApp(){
  $('goal-form').onsubmit=e=>{e.preventDefault();const goal=$('goal').valueAsNumber;if(!validHours(goal)){alert('Enter a valid goal with up to two decimal places.');return}if(save({...data,goal})){$('goal-status').textContent='Saved';render()}};
  $('simple-mode').onchange=e=>{save({...data,simpleMode:e.target.checked});$('simple-mode').checked=data.simpleMode;metrics()};
  $('goal').oninput=()=>{$('goal-status').textContent=''};
- $('accent-picker').oninput=e=>{const next=e.target.value;for(const [key,value] of Object.entries(themePalette(next,darkMode.matches)))document.documentElement.style.setProperty(key,value)};
+ $('appearance').onchange=e=>{if(validAppearance(e.target.value))save({...data,appearance:e.target.value});applyTheme()};
+ $('accent-picker').oninput=e=>paintAccent(e.target.value);
  $('accent-picker').onchange=e=>{save({...data,accent:e.target.value});applyTheme()};
  $('accent-reset').onclick=()=>{save({...data,accent:DEFAULT_ACCENT});applyTheme()};
  $('delete-month').onclick=()=>{if(!selected)return;const month=selected,count=data.records.filter(r=>r.month===month).length;if(confirm('Delete '+monthName(month)+' and all '+count+' hour records? This cannot be undone.')&&save({...data,months:data.months.filter(m=>m!==month),records:data.records.filter(r=>r.month!==month)})){selectDefault();render()}};
