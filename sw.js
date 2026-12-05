@@ -1,5 +1,5 @@
 // The app is self-contained: only the HTML needs to be cached for offline use.
-const CACHE = 'hours-app-1.0.0';
+const CACHE = 'hours-app-1.1.0';
 const APP = new URL('./', self.location.href).href;
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
